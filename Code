@@ -1,0 +1,135 @@
+//pins for the right motor
+int motor1pin1 = 2;
+int motor1pin2 = 3;
+
+//pins for the left motor
+int motor2pin1 = 4;
+int motor2pin2 = 5;//7
+//spped control for both of the motors
+int speed1 = 9;//6
+int speed2 = 10;//5
+
+// pins for the echo and trig on all of the sonar sensors
+int trigPin = 7;//8 //trig pin for the front sensor goes to pin 7 in the arduino
+int echoPin = 6;//9 // echo pin for the front sensor goes to pin 6 in the arduino
+int echoPinL = 8;//10 // echo pin for the left sensor goes to pin 8 in the arduino
+int trigPinL = 13;//11//trig pin for the left sensor goes to pin 13 in the arduino
+int trigPinR = 11;//12 //trig pin for the right sensor goes to pin 11 in the arduino
+int echoPinR = 12;//13 // echo pin for the right sensor goes to pin 12 in the arduino
+float duration, distance, durationR, distanceR, durationL, distanceL;
+
+//allows the micromouse to run
+void setup() {
+  pinMode(motor1pin1, OUTPUT);
+  pinMode(motor1pin2, OUTPUT);
+  pinMode(motor2pin1, OUTPUT);
+  pinMode(motor2pin2, OUTPUT);
+  pinMode(speed1, OUTPUT);
+  pinMode(speed2, OUTPUT);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(trigPinR, OUTPUT);
+  pinMode(echoPinR, INPUT);
+  pinMode(trigPinL, OUTPUT);
+  pinMode(echoPinL, INPUT);
+  
+  //the speed that the micromouse goes when it is running
+  analogWrite(speed1, 60);
+  analogWrite(speed2, 60);
+
+  digitalWrite(motor1pin1, HIGH);
+  digitalWrite(motor1pin2, LOW);
+
+  digitalWrite(motor2pin1, LOW);
+  digitalWrite(motor2pin2, HIGH);
+
+  Serial.begin(9600);
+}
+//Calculates the distances for the sonar sensors
+void loop() {
+
+  //distance for the front sonar
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  duration = pulseIn(echoPin, HIGH);
+  distance = (duration*.0343)/2;//equation for the distance
+
+ //distance for the right sonar
+  digitalWrite(trigPinR, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPinR, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPinR, LOW);
+  durationR = pulseIn(echoPinR, HIGH);
+  distanceR = (durationR*.0343)/2;
+
+//distance for the left sonar
+  digitalWrite(trigPinL, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPinL, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPinL, LOW);
+  durationL = pulseIn(echoPinL, HIGH);
+  distanceL = (durationL*.0343)/2;
+
+  Serial.println(distanceR);
+//This tells the front sonar sensor how far it make read the wall
+  if (distance <= 6.1){
+    analogWrite(speed1, 60);
+    analogWrite(speed2, 60);
+    if (distanceL < distanceR){
+      digitalWrite(motor1pin1, HIGH);
+      digitalWrite(motor1pin2, LOW);
+
+      digitalWrite(motor2pin1, HIGH);
+      digitalWrite(motor2pin2, LOW);
+    
+      delay(85);
+
+    }
+  // makes the motors switch rotations
+    else if (distanceL > distanceR){
+    digitalWrite(motor1pin1, LOW);
+    digitalWrite(motor1pin2, HIGH);
+
+    digitalWrite(motor2pin1, LOW);
+    digitalWrite(motor2pin2, HIGH);
+ 
+    delay(85);
+  }
+  }
+  
+  
+  else{
+  digitalWrite(motor1pin1, HIGH);
+  digitalWrite(motor1pin2, LOW);
+
+  digitalWrite(motor2pin1, LOW);
+  digitalWrite(motor2pin2, HIGH);
+  //this is used to make the micromouse to turn when its a specific measurement
+    if (distanceR >= 3)
+    {
+      analogWrite(speed1, 60);
+      analogWrite(speed2, 40);
+    }
+    
+    else if (distanceR < distanceL and distanceR <= 2.5)
+    {
+      analogWrite(speed2, 60);
+      analogWrite(speed1, 40);
+    }
+
+    else{
+      analogWrite(speed1, 55);
+      analogWrite(speed2, 55);
+      digitalWrite(motor1pin1, HIGH);
+      digitalWrite(motor1pin2, LOW);
+
+      digitalWrite(motor2pin1, LOW);
+      digitalWrite(motor2pin2, HIGH);
+    }
+  }
+ }
